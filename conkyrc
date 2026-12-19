@@ -1,0 +1,39 @@
+-- Conky: compact system monitor with Nerd Font icons
+-- CPU / RAM / battery / disk usage
+conky.config = {
+    alignment = 'top_right',
+    gap_x = 16,
+    gap_y = 16,
+    border_inner_margin = 8,
+    update_interval = 5.0,
+
+    cpu_avg_samples = 1,
+    color1 = 'c8a64a',
+    default_color = 'c8a64a',
+    double_buffer = true,
+    no_buffers = true,
+    override_utf8_locale = true,
+    use_xft = true,
+    font = 'JetBrainsMono Nerd Font Mono:size=9',
+
+    draw_borders = true,
+
+    own_window = true,
+    own_window_type = 'normal',
+    own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
+    own_window_transparent = false,
+    own_window_colour = '#0b0d10',
+}
+
+conky.text = [[
+${font JetBrainsMono Nerd Font Mono:size=9:bold}${color ffffff}󰍹 SYSTEM${font}
+${color1}${hr 1}
+${color d8d8d8}󰄨${color1} CPU${alignr}${color d8d8d8}${cpu}%
+${color 7d94b5}${cpubar 4,245}
+${color d8d8d8}󰒋${color1} RAM${alignr}${color d8d8d8}${memperc}% ${mem}/${memmax}
+${color 6f9c6b}${membar 4,245}
+${color d8d8d8}󰁹${color1} BAT${alignr}${color d8d8d8}${battery}
+${color d4af37}${battery_bar 4,245}
+${color d8d8d8}󰋊${color1} DISK${alignr}${color d8d8d8}${fs_used_perc /}% ${fs_used /}/${fs_size /}
+${color 7d94b5}${fs_bar 4,245 /}
+]]
