@@ -1,6 +1,7 @@
 # Conky Sys Widget
 
 [![Conky 1.22.1](https://img.shields.io/badge/Conky-1.22.1-2f6f9f)](https://github.com/brndnmtthws/conky)
+[![Release](https://img.shields.io/github/v/release/CrimsonCod-dev/cod-conky-sys-widget)](https://github.com/CrimsonCod-dev/cod-conky-sys-widget/releases)
 [![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Font: OFL 1.1](https://img.shields.io/badge/Font-OFL%201.1-orange.svg)](fonts/OFL.txt)
@@ -131,7 +132,7 @@ Exec="/home/YOUR_USER/.local/share/conky-widget.sh"
 X-GNOME-Autostart-enabled=true
 ```
 
-`autostart/conky.sh` waits 5 seconds, runs `wallpaper_accent.py` from its own directory, checks the duplicate guard, exports `LC_ALL=C`, and starts Conky with `-d`.
+`autostart/conky.sh` exports `LC_ALL=C`, waits 5 seconds, takes the `flock` lock, checks for a running Conky, runs `wallpaper_accent.py` from its own directory, and starts Conky with `-d`, appending output to `${XDG_CACHE_HOME:-~/.cache}/conky-widget.log`.
 
 </details>
 
@@ -145,6 +146,7 @@ fc-match 'JetBrainsMono Nerd Font Mono'     # should point to the bundled TTF
 pgrep -a conky                              # exactly one "conky -c ... -d" process
 python3 test_wallpaper_accent.py            # accent script tests (needs Pillow)
 grep -E 'color1|default_color' ~/.conkyrc   # current accent; both lines should match
+tail -n 5 "${XDG_CACHE_HOME:-~/.cache}/conky-widget.log"  # recent startup/reload lines
 ```
 
 ## Configuration
@@ -190,7 +192,7 @@ flowchart LR
 
 - **`use_xft = true` is required.** Without it, Nerd Font icons and the title disappear in `conky-std` 1.22.1.
 - **Active desktop only.** The accent uses the `[DesktopN]` section selected by `DeskNum`; other desktops' wallpapers are ignored.
-- **Accent updates at login.** After changing the wallpaper mid-session, run the installed script manually (`python3 ~/.local/share/wallpaper_accent.py`) and reload Conky (it rereads `~/.conkyrc` on change; `killall -SIGUSR1 conky` forces it). Flat, grayscale, or unreadable images keep the previous accent. The script depends on Trinity's `kdesktoprc` format.
+- **Accent updates at login.** After changing the wallpaper mid-session, run the installed script manually (`python3 ~/.local/share/wallpaper_accent.py`); Conky rereads `~/.conkyrc` on change. If it does not, force a reload with `pkill -USR1 -u "$(id -u)" -x conky`. Flat, grayscale, or unreadable images keep the previous accent. The script depends on Trinity's `kdesktoprc` format.
 - **`no_buffers = true` affects RAM numbers.** Conky's `mem` is close to `free` but not identical.
 - **Four-sided frame.** Conky cannot disable a single side (`draw_borders` is all or nothing; `border_outer_margin = -1` has no effect).
 - **No transparency.** Without a compositor, `own_window_transparent = false` + `own_window_colour` keeps the window opaque.
@@ -207,7 +209,7 @@ flowchart LR
 |---|---|
 | Icons show as squares or the title is missing | Run `fc-match 'JetBrainsMono Nerd Font Mono'`; reinstall the font into `${XDG_DATA_HOME:-~/.local/share}/fonts` and run `fc-cache -f`; keep `use_xft = true` in `~/.conkyrc`. |
 | Widget does not appear after login | Check `pgrep -a conky`; validate with `conky -c ~/.conkyrc -i 1 -q`; read `${XDG_CACHE_HOME:-~/.cache}/conky-widget.log`; verify the autostart entry exists; restore `~/.conkyrc.bak` if a manual edit broke the config. |
-| Widget disappeared after updating the accent | Restart it with the installed autostart script (`~/.trinity/Autostart/conky.sh` on Trinity, `~/.local/share/conky-widget.sh` for XDG) and check `~/.cache/conky-widget.log`; with the log redirect, a config reload cannot kill Conky through a closed stderr pipe. |
+| Widget disappeared after updating the accent | Restart it with the installed autostart script (`~/.trinity/Autostart/conky.sh` on Trinity, `~/.local/share/conky-widget.sh` for XDG) and check `${XDG_CACHE_HOME:-~/.cache}/conky-widget.log`; with the log redirect, a config reload cannot kill Conky through a closed stderr pipe. |
 | Accent stays gold or unchanged | Make sure Pillow is installed (`python3 -c 'import PIL'`); check `Wallpaper[$e]` in the active `[DesktopN]` of `~/.trinity/share/config/kdesktoprc`; run the accent script manually; flat or grayscale images keep the previous color. |
 | Numbers use a comma instead of a dot | Autostart sets `LC_ALL=C`; for manual starts use `LC_ALL=C conky -c ~/.conkyrc -d`. |
 | Disk percentage is lower than in `df` | Expected on ext4 because of reserved blocks; see [Limitations](#limitations). |
