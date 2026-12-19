@@ -181,7 +181,7 @@ flowchart LR
 | `conkyrc` | Conky layout and colors (Lua-style `conky.config` + `conky.text`; no Lua runtime needed). |
 | `wallpaper_accent.py` | Computes the wallpaper hue and updates the accent in `~/.conkyrc`. |
 | `test_wallpaper_accent.py` | Unit tests for hue selection, desktop/wallpaper parsing, and safe config updates. |
-| `autostart/conky.sh` | Login launcher: `LC_ALL=C`, 5 s delay, `flock` + `pgrep` duplicate guard, accent run, `conky -d`. |
+| `autostart/conky.sh` | Login launcher: `LC_ALL=C`, 5 s delay, `flock` + `pgrep` duplicate guard, accent run, `conky -d` with output appended to `${XDG_CACHE_HOME:-~/.cache}/conky-widget.log`. |
 | `fonts/JetBrainsMonoNerdFontMono-Regular.ttf` | Bundled icon font; license in `fonts/OFL.txt`. |
 | `install.sh` | Per-user installer with config backup and single autostart entry. |
 | `assets/preview.png` | Screenshot used in this README. |
@@ -206,7 +206,8 @@ flowchart LR
 | Problem | What to do |
 |---|---|
 | Icons show as squares or the title is missing | Run `fc-match 'JetBrainsMono Nerd Font Mono'`; reinstall the font into `${XDG_DATA_HOME:-~/.local/share}/fonts` and run `fc-cache -f`; keep `use_xft = true` in `~/.conkyrc`. |
-| Widget does not appear after login | Check `pgrep -a conky`; validate with `conky -c ~/.conkyrc -i 1 -q`; verify the autostart entry exists; restore `~/.conkyrc.bak` if a manual edit broke the config. |
+| Widget does not appear after login | Check `pgrep -a conky`; validate with `conky -c ~/.conkyrc -i 1 -q`; read `${XDG_CACHE_HOME:-~/.cache}/conky-widget.log`; verify the autostart entry exists; restore `~/.conkyrc.bak` if a manual edit broke the config. |
+| Widget disappeared after updating the accent | Restart it with the installed autostart script (`~/.trinity/Autostart/conky.sh` on Trinity, `~/.local/share/conky-widget.sh` for XDG) and check `~/.cache/conky-widget.log`; with the log redirect, a config reload cannot kill Conky through a closed stderr pipe. |
 | Accent stays gold or unchanged | Make sure Pillow is installed (`python3 -c 'import PIL'`); check `Wallpaper[$e]` in the active `[DesktopN]` of `~/.trinity/share/config/kdesktoprc`; run the accent script manually; flat or grayscale images keep the previous color. |
 | Numbers use a comma instead of a dot | Autostart sets `LC_ALL=C`; for manual starts use `LC_ALL=C conky -c ~/.conkyrc -d`. |
 | Disk percentage is lower than in `df` | Expected on ext4 because of reserved blocks; see [Limitations](#limitations). |
